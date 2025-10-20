@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cocina Francesa</title>
+</head>
+<body>
+
+  <h2>Registrar Usuario</h2>
+  <form id="formUsuario">
+    <label>Nombre de usuario:</label>
+    <input type="text" name="nombre_usuario" required><br>
+
+    <label>Contraseña:</label>
+    <input type="password" name="contrasena" required><br>
+
+    <label>Carrera:</label>
+    <input type="text" name="carrera"><br>
+
+    <label>Email:</label>
+    <input type="email" name="email" required><br>
+
+    <button type="submit">Crear Usuario</button>
+  </form>
+
+  <hr>
+
+  <h2>Agregar Comentario</h2>
+  <form id="formComentario">
+    <label>Usuario:</label>
+    <select name="id_usuario" id="selectUsuario" required></select><br>
+
+    <label>Carrera del usuario:</label>
+    <input type="text" name="carrera_usuario" id="carreraUsuario" readonly><br>
+
+    <label>Platillo:</label>
+    <select name="id_platillo" id="selectPlatillo" required></select><br>
+
+    <label>Texto del comentario:</label>
+    <textarea name="texto" required></textarea><br>
+
+    <button type="submit">Enviar Comentario</button>
+  </form>
+
+  <script>
+    // --- Cargar platillos ---
+    fetch('conexion.php?action=platillos')
+      .then(res => res.json())
+      .then(data => {
+        const select = document.getElementById('selectPlatillo');
+        data.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id_platillo;
+          opt.textContent = `${p.id_platillo} - ${p.nombre}`;
+          select.appendChild(opt);
+        });
+      });
+
+    // --- Cargar usuarios ---
+    fetch('conexion.php?action=usuarios')
+      .then(res => res.json())
+      .then(data => {
+        const select = document.getElementById('selectUsuario');
+        data.forEach(u => {
+          const opt = document.createElement('option');
+          opt.value = u.id_usuario;
+          opt.textContent = `${u.id_usuario} - ${u.nombre_usuario}`;
+          opt.dataset.carrera = u.carrera || "";
+          select.appendChild(opt);
+        });
+
+        // Mostrar carrera del primero automáticamente
+        if (data.length > 0) {
+          document.getElementById('carreraUsuario').value = data[0].carrera || "";
+        }
+      });
+
+    // --- Actualizar carrera automáticamente ---
+    document.getElementById('selectUsuario').addEventListener('change', e => {
+      const carrera = e.target.selectedOptions[0].dataset.carrera || "";
+      document.getElementById('carreraUsuario').value = carrera;
+    });
+
+    // --- Enviar usuario ---
+    document.getElementById('formUsuario').addEventListener('submit', async e => {
+      e.preventDefault();
+      const datos = new FormData(e.target);
+      const res = await fetch('crear_usuario.php', { method: 'POST', body: datos });
+      const txt = await res.text();
+      alert(txt);
+      e.target.reset();
+    });
+
+    // --- Enviar comentario ---
+    document.getElementById('formComentario').addEventListener('submit', async e => {
+      e.preventDefault();
+      const datos = new FormData(e.target);
+      const res = await fetch('crear_comentario.php', { method: 'POST', body: datos });
+      const txt = await res.text();
+      alert(txt);
+      e.target.reset();
+    });
+  </script>
+
+</body>
+</html>
